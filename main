@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, unhurried, humane. Never a feed: no scores, no replies, no names.
+   IDEA: a field notebook kept at the edge of a loud marketplace.
+   PICTURE: the entry form itself, under a drawn colonnade in the header band.
+   COLOUR and TYPE: white ground, Aegean blue band, coral accent; Spectral titles, Public Sans body.
+   LAYOUT: full-width blue band with title and tabs; one calm column below; patterns as HTML bars. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10151b);--ink:light-dark(#1b1f24,#e8ecf0);--mute:light-dark(#56606c,#9ba6b2);
+--blue:light-dark(#1e5a8a,#173f61);--band-ink:#f4f7fa;--stone:light-dark(#f2f5f8,#18202a);
+--line:light-dark(#d7dfe7,#2a3541);--coral:light-dark(#c8432c,#ff7a5f);--steady:light-dark(#1e5a8a,#6fa8d6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+header{background:var(--blue);color:var(--band-ink);padding-bottom:0}
+.hwrap{max-width:860px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+h1{font-size:clamp(36px,6vw,52px)}
+.sub{margin:8px 0 0;max-width:52ch;opacity:.9}
+.cols{width:150px;height:96px;opacity:.85}
+nav{max-width:860px;margin:24px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:var(--band-ink);text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:500;opacity:.85}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+nav a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{max-width:860px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.store{font-size:13px;color:var(--mute);margin:0 0 18px}
+h2{font-size:32px;margin-bottom:6px}
+.lead{color:var(--mute);margin:0 0 24px;max-width:60ch}
+label,.lab{display:block;font-weight:600;margin:22px 0 6px}
+label small,.lab small{display:block;font-weight:400;color:var(--mute);font-size:14px;margin-top:2px}
+textarea,input[type=text],input[type=url],input[type=search],select{width:100%;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:var(--stone);border:1px solid var(--line);border-radius:10px;padding:11px 13px;min-height:44px}
+textarea{resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{margin:0;font-weight:500;border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--bg)}
+.chips input:checked+span{color:var(--bg)}
+.chips label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips label:has(input:focus-visible){outline:3px solid var(--coral);outline-offset:2px}
+.share{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:26px}
+.share input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.primary{background:var(--blue);color:var(--band-ink);border-color:var(--blue)}
+button.quiet{border-color:transparent;color:var(--mute);padding-inline:10px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:10px;margin-bottom:18px}
+.card{border-top:1px solid var(--line);padding:22px 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--mute);align-items:center}
+.pill{font-size:13px;border-radius:999px;padding:2px 10px;background:var(--stone);color:var(--ink);white-space:nowrap}
+.pill.open{background:var(--coral);color:#fff}.pill.steadier{background:var(--steady);color:var(--bg)}
+.card h3{font-size:14px;font-family:inherit;font-weight:600;color:var(--mute);margin:14px 0 4px}
+.card p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.read{font-family:Spectral,Georgia,serif;font-size:19px;line-height:1.4}
+blockquote{margin:0;padding:10px 14px;border-left:3px solid var(--coral);background:var(--stone);border-radius:0 8px 8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.card .actions{margin-top:14px}
+.card a{color:var(--steady);overflow-wrap:anywhere}
+.empty{padding:28px;background:var(--stone);border-radius:14px;color:var(--mute)}
+.bars{display:grid;gap:14px;margin:8px 0 30px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:12px;align-items:center;font-size:15px}
+.track{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--stone)}
+.track span{display:block;height:100%}
+.s1{background:var(--steady)}.s2{background:var(--line)}.s3{background:var(--coral)}
+.n{text-align:right;color:var(--mute);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.big{font-family:Spectral,Georgia,serif;font-size:clamp(24px,4vw,32px);line-height:1.2;margin:0 0 24px;max-width:30ch}
+ul.diffs{padding-left:20px;margin:6px 0 0}ul.diffs li{margin:8px 0;white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(140%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);transition:transform .25s ease}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.toast button{background:transparent;color:var(--bg);border-color:var(--bg);min-height:36px;padding:6px 12px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){.hwrap{grid-template-columns:minmax(0,1fr)}.cols{display:none}.row2,.tools{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 40px}.bar .track{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="hwrap">
+    <div>
+      <h1>Agora</h1>
+      <p class="sub">A notebook for living in the feeds without losing your footing. Write your own take first, park what sticks, and notice what leaves you steadier.</p>
+    </div>
+    <svg class="cols" viewBox="0 0 150 96" aria-hidden="true">
+      <path d="M8 22 L75 4 L142 22 Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="8" y="22" width="134" height="7" fill="currentColor" opacity=".9"/>
+      <g fill="currentColor"><rect x="18" y="32" width="10" height="52" opacity=".75"/><rect x="46" y="32" width="10" height="52" opacity=".75"/><rect x="94" y="32" width="10" height="52" opacity=".75"/><rect x="122" y="32" width="10" height="52" opacity=".75"/></g>
+      <rect x="70" y="52" width="10" height="32" fill="#ff7a5f"/>
+      <rect x="4" y="84" width="142" height="7" fill="currentColor"/>
+    </svg>
+  </div>
+  <nav id="tabs">
+    <a href="#write">Write</a><a href="#notebook">Notebook</a><a href="#shelf">Open files</a><a href="#patterns">Patterns</a><a href="#agora">The Agora</a>
+  </nav>
+</header>
+
+<main class="band">
+  <p class="store" id="store">Opening your notebook…</p>
+
+  <section class="view" id="v-write">
+    <h2 id="wtitle">New note</h2>
+    <p class="lead">Fill in what you have. Nothing here is required except honesty.</p>
+    <form id="f" autocomplete="off">
+      <div class="row2">
+        <div><label for="src">Where were you?</label>
+          <select id="src"></select></div>
+        <div><label for="link">Link <small style="display:inline">(optional)</small></label>
+          <input type="url" id="link" placeholder="https://news.ycombinator.com/item?id=…"></div>
+      </div>
+      <label for="read">What did you read?<small>The headline, a few lines, or your summary.</small></label>
+      <textarea id="read" rows="3"></textarea>
+      <label for="take">Your take, before the crowd<small>One or two sentences. This is you, before anyone else weighs in.</small></label>
+      <textarea id="take" rows="3"></textarea>
+      <div class="lab" id="lki">What stuck was a…</div>
+      <div class="chips" role="radiogroup" aria-labelledby="lki">
+        <label><input type="radio" name="kind" value="comment"><span>Comment</span></label>
+        <label><input type="radio" name="kind" value="post"><span>Post</span></label>
+        <label><input type="radio" name="kind" value="headline"><span>Headline</span></label>
+        <label><input type="radio" name="kind" value="video"><span>Video</span></label>
+        <label><input type="radio" name="kind" value="other"><span>Something else</span></label>
+      </div>
+      <label for="stuck">What stuck<small>Paste it, or describe it. Put it here so it can live somewhere other than you.</small></label>
+      <textarea id="stuck" rows="4"></textarea>
+      <div class="lab" id="lst">Where it sits now</div>
+      <div class="chips" role="radiogroup" aria-labelledby="lst">
+        <label><input type="radio" name="status" value="open" checked><span>Open file</span></label>
+        <label><input type="radio" name="status" value="down"><span>Set down</span></label>
+        <label><input type="radio" name="status" value="changed"><span>Changed my mind</span></label>
+      </div>
+      <div class="lab" id="laf">After this, you feel</div>
+      <div class="chips" role="radiogroup" aria-labelledby="laf">
+        <label><input type="radio" name="after" value="steadier"><span>Steadier</span></label>
+        <label><input type="radio" name="after" value="same"><span>About the same</span></label>
+        <label><input type="radio" name="after" value="scattered"><span>Scattered</span></label>
+      </div>
+      <label for="diff">What was different this time?<small>When, where, how long, what you did first, who you were with. This is where your own rules come from.</small></label>
+      <textarea id="diff" rows="3"></textarea>
+      <label class="share"><input type="checkbox" id="share"><span>Share my take and what was different to the Agora, unsigned. What you pasted stays private.</span></label>
+      <div class="actions">
+        <button type="submit" class="primary" id="save">Save note</button>
+        <button type="button" class="quiet" id="cancel">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="view" id="v-notebook">
+    <h2>Notebook</h2>
+    <p class="lead">Everything you’ve written, newest first. Private to you.</p>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search your notes" aria-label="Search your notes">
+      <select id="fs" aria-label="Filter by place"><option value="">Everywhere</option></select>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section class="view" id="v-shelf">
+    <h2>Open files</h2>
+    <p class="lead">Things you haven’t resolved, and don’t have to tonight. They’re held here so you don’t have to hold them.</p>
+    <div id="shelf"></div>
+  </section>
+
+  <section class="view" id="v-patterns">
+    <h2>Patterns</h2>
+    <div id="pat"></div>
+  </section>
+
+  <section class="view" id="v-agora">
+    <h2>The Agora</h2>
+    <p class="lead">Other people’s reactions to posts and comments. You’re not alone. No names, no upvotes, no replies.</p>
+    <div id="commons"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button type="button" id="tundo" hidden>Undo</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SRC=['Hacker News','r/wallstreetbets','r/singularity','r/accelerate','X','YouTube','Other'];
+const ST={open:'Open file',down:'Set down',changed:'Changed my mind'};
+const AF={steadier:'Steadier',same:'About the same',scattered:'Scattered'};
+const KIND={comment:'Comment',post:'Post',headline:'Headline',video:'Video',other:'Something else'};
+const LK='agora.entries.v1',DK='agora.draft.v1';
+let unsub=null,entries=[],commons=[],mode='local',db=null,uid=null,col=null,editing=null,lastDel=null,toastT=null,undoFn=null;
+
+$('#src').innerHTML=SRC.map(s=>`<option>${esc(s)}</option>`).join('');
+$('#fs').innerHTML+=SRC.map(s=>`<option>${esc(s)}</option>`).join('');
+
+function loadLocal(){try{entries=JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){entries=[]}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(entries))}catch(e){}}
+function sortE(){entries.sort((a,b)=>(b.at||0)-(a.at||0))}
+function setStore(t){$('#store').textContent=t}
+function when(t){try{return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}catch(e){return ''}}
+function safeLink(u){return typeof u==='string'&&u.startsWith('https://')?u:''}
+
+function toast(msg,undo){
+  $('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').hidden=!undo;
+  $('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),undo?7000:3200);
+}
+$('#tundo').addEventListener('click',()=>{const f=undoFn;undoFn=null;$('#toast').classList.remove('on');if(f)f()});
+
+function goLocal(){mode='local';if(unsub)unsub();unsub=null;saveLocal();setStore('Saved in this browser only. This page can’t save to your account.');render()}
+function upsertMem(e){const i=entries.findIndex(x=>x.id===e.id);if(i>=0)entries[i]=e;else entries.push(e);sortE()}
+
+async function syncCommons(list){
+  if(mode!=='db')return;
+  const notes=list.filter(x=>x.shared&&(x.take||x.diff)).map(x=>({at:x.at,src:x.src||'',kind:x.kind||'',after:x.after||'',take:x.take||'',diff:x.diff||''})).slice(0,200);
+  try{await db.doc('commons/'+uid).set({notes})}catch(err){toast('Saved privately, but the Agora couldn’t be reached.')}
+}
+async function persist(e){
+  upsertMem(e);render();
+  if(mode==='db'){try{await col.doc(e.id).set(e)}catch(err){goLocal();return}await syncCommons(entries.slice())}
+  else saveLocal();
+}
+async function removeEntry(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;
+  entries=entries.filter(x=>x.id!==id);render();
+  try{
+    if(mode==='db'){await col.doc(id).delete();await syncCommons(entries.slice())}else saveLocal();
+    toast('Note deleted.',()=>persist(e).catch(()=>toast('Couldn’t restore it.')));
+  }catch(err){toast('Couldn’t delete that note.')}
+}
+
+/* form */
+const F=['link','read','take','stuck','diff'];
+function radio(n){return document.querySelector(`input[name=${n}]:checked`)?.value||''}
+function setRadio(n,v){document.querySelectorAll(`input[name=${n}]`).forEach(r=>r.checked=r.value===v)}
+function resetForm(){
+  editing=null;$('#f').reset();setRadio('status','open');setRadio('after','');setRadio('kind','');
+  $('#wtitle').textContent='New note';$('#save').textContent='Save note';$('#cancel').textContent='Clear';
+  try{localStorage.removeItem(DK)}catch(e){}
+}
+function fillForm(e){
+  $('#src').value=SRC.includes(e.src)?e.src:'Other';F.forEach(k=>$('#'+k).value=e[k]||'');
+  setRadio('status',e.status||'open');setRadio('after',e.after||'');setRadio('kind',e.kind||'');$('#share').checked=!!e.shared;
+}
+function readForm(){
+  const e={src:$('#src').value,kind:radio('kind'),status:radio('status')||'open',after:radio('after'),shared:$('#share').checked};
+  F.forEach(k=>e[k]=$('#'+k).value.trim());return e;
+}
+$('#f').addEventListener('input',()=>{if(editing)return;try{localStorage.setItem(DK,JSON.stringify(readForm()))}catch(e){}});
+$('#f').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const v=readForm();
+  if(!(v.read||v.take||v.stuck||v.diff)){toast('Write something first.');return}
+  const old=editing?entries.find(x=>x.id===editing):null;
+  const e={...v,id:old?old.id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),at:old?old.at:Date.now()};
+  const was=!!old;resetForm();
+  try{await persist(e);toast(was?'Note updated.':'Saved. It’s out of your head now.')}catch(err){toast('That didn’t save. Try again in a moment.')}
+});
+$('#cancel').addEventListener('click',()=>{const was=!!editing;resetForm();if(was)location.hash='#notebook'});
+
+/* rendering */
+function card(e,shelf){
+  const link=safeLink(e.link);
+  return `<article class="card">
+    <div class="meta"><span>${esc(e.src)}${e.kind?' · '+esc(KIND[e.kind]||''):''}</span><span>${esc(when(e.at))}</span>
+      <span class="pill ${e.status==='open'?'open':''}">${esc(ST[e.status]||'')}</span>
+      ${e.after?`<span class="pill ${e.after==='steadier'?'steadier':''}">${esc(AF[e.after]||'')}</span>`:''}
+      ${e.shared?'<span class="pill">Shared</span>':''}</div>
+    ${e.read&&!shelf?`<h3>What you read</h3><p class="read">${esc(e.read)}</p>`:''}
+    ${link&&!shelf?`<p style="margin-top:6px"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>`:''}
+    ${e.stuck?`<h3>What stuck</h3><blockquote>${esc(e.stuck)}</blockquote>`:''}
+    ${e.take?`<h3>Your take, before the crowd</h3><p>${esc(e.take)}</p>`:''}
+    ${e.diff&&!shelf?`<h3>What was different</h3><p>${esc(e.diff)}</p>`:''}
+    <div class="actions">
+      ${e.status==='open'?`<button type="button" data-act="down" data-id="${esc(e.id)}">Set it down</button><button type="button" data-act="changed" data-id="${esc(e.id)}">Changed my mind</button>`:''}
+      ${shelf?'':`<button type="button" class="quiet" data-act="edit" data-id="${esc(e.id)}">Edit</button><button type="button" class="quiet" data-act="del" data-id="${esc(e.id)}">Delete</button>`}
+    </div></article>`;
+}
+function renderList(){
+  const q=$('#q').value.trim().toLowerCase(),fs=$('#fs').value;
+  const l=entries.filter(e=>(!fs||e.src===fs)&&(!q||[e.read,e.take,e.stuck,e.diff,e.link].join(' ').toLowerCase().includes(q)));
+  $('#list').innerHTML=l.length?l.map(e=>card(e)).join(''):`<div class="empty">${entries.length?'Nothing matches that.':'No notes yet. The next time a comment lodges in your head, bring it here.'}</div>`;
+}
+function renderShelf(){
+  const l=entries.filter(e=>e.status==='open');
+  $('#shelf').innerHTML=l.length?l.map(e=>card(e,true)).join(''):'<div class="empty">The shelf is empty. Nothing is waiting on you.</div>';
+}
+function renderPatterns(){
+  if(!entries.length){$('#pat').innerHTML='<div class="empty">Patterns show up after a few notes. Mark how you felt afterward, and this page will start telling you which places, and which habits, leave you steadier.</div>';return}
+  const rated=entries.filter(e=>e.after);
+  const c=k=>rated.filter(e=>e.after===k).length;
+  const open=entries.filter(e=>e.status==='open').length;
+  const by=SRC.map(s=>{const r=rated.filter(e=>e.src===s);return{s,n:r.length,a:r.filter(e=>e.after==='steadier').length,b:r.filter(e=>e.after==='same').length,d:r.filter(e=>e.after==='scattered').length}}).filter(x=>x.n).sort((x,y)=>y.n-x.n);
+  const pct=(x,n)=>n?(x/n*100).toFixed(1):0;
+  const diffs=entries.filter(e=>e.after==='steadier'&&e.diff).slice(0,8);
+  const lead=rated.length?`Of ${rated.length} rated note${rated.length>1?'s':''}, ${c('steadier')} left you steadier and ${c('scattered')} left you scattered.`:'You haven’t marked how any session left you yet.';
+  $('#pat').innerHTML=`<p class="big">${esc(lead)}</p>
+    ${by.length?`<h3 style="font-size:20px;margin-bottom:10px">By place</h3>
+    <div class="legend"><span><i class="s1"></i>Steadier</span><span><i class="s2"></i>About the same</span><span><i class="s3"></i>Scattered</span></div>
+    <div class="bars">${by.map(x=>`<div class="bar"><span>${esc(x.s)}</span><div class="track" role="img" aria-label="${esc(`${x.s}: ${x.a} steadier, ${x.b} same, ${x.d} scattered`)}"><span class="s1" style="width:${pct(x.a,x.n)}%"></span><span class="s2" style="width:${pct(x.b,x.n)}%"></span><span class="s3" style="width:${pct(x.d,x.n)}%"></span></div><span class="n">${x.n}</span></div>`).join('')}</div>`:''}
+    <h3 style="font-size:20px">What was different on steadier days</h3>
+    ${diffs.length?`<ul class="diffs">${diffs.map(e=>`<li>${esc(e.diff)}</li>`).join('')}</ul>`:'<p class="lead" style="margin-top:6px">When a session leaves you steadier, write what was different. Over time this becomes your own rulebook, made from your life and nobody else’s.</p>'}
+    <p class="lead" style="margin-top:24px">${open} open file${open===1?'':'s'} on the shelf.</p>`;
+}
+function renderAgora(){
+  let h='';
+  if(mode!=='db')h='<div class="empty">The Agora needs you signed in to Claude. Your notebook still works here, saved in this browser.</div>';
+  else if(!commons.length)h='<div class="empty">No one has shared yet. Tick “Share” on a note to add yours, and share this page with people you trust to let them add theirs.</div>';
+  else h=(commons.some(m=>m.sample)?'<p class="store">Notes marked Sample are examples written to show how this works, not notes from real people.</p>':'')+commons.map(m=>`<article class="card"><div class="meta"><span>${esc(m.src)}${m.kind?' · '+esc(KIND[m.kind]||''):''}</span><span>${esc(when(m.at))}</span>${m.after?`<span class="pill ${m.after==='steadier'?'steadier':''}">${esc(AF[m.after]||'')}</span>`:''}${m.mine?'<span class="pill">Yours</span>':''}${m.sample?'<span class="pill">Sample</span>':''}</div>
+    ${m.take?`<h3>Their take</h3><p>${esc(m.take)}</p>`:''}${m.diff?`<h3>What was different</h3><p>${esc(m.diff)}</p>`:''}</article>`).join('');
+  $('#commons').innerHTML=h;
+}
+function render(){renderList();renderShelf();renderPatterns();renderAgora()}
+
+$('#q').addEventListener('input',renderList);$('#fs').addEventListener('change',renderList);
+document.querySelector('main').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button[data-act]');if(!b)return;
+  const e=entries.find(x=>x.id===b.dataset.id);if(!e)return;
+  const act=b.dataset.act;
+  if(act==='edit'){editing=e.id;fillForm(e);$('#wtitle').textContent='Edit note';$('#save').textContent='Update note';$('#cancel').textContent='Cancel';location.hash='#write';window.scrollTo(0,0)}
+  else if(act==='del')removeEntry(e.id);
+  else{const prev=e.status,n={...e,status:act};try{await persist(n);toast(act==='down'?'Set down.':'Noted: you changed your mind.',()=>persist({...n,status:prev}))}catch(err){toast('Couldn’t update that.')}}
+});
+
+/* routing */
+const VIEWS=['write','notebook','shelf','patterns','agora'];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'write';
+  VIEWS.forEach(k=>$('#v-'+k).classList.toggle('on',k===v));
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+window.addEventListener('hashchange',route);
+
+/* start */
+loadLocal();sortE();
+try{const d=JSON.parse(localStorage.getItem(DK)||'null');if(d)fillForm(d)}catch(e){}
+route();render();setStore('Saved in this browser only.');
+(async()=>{
+  const c=window.claude;if(!c||!c.use)return;
+  try{
+    const [u,d]=await Promise.all([c.use('user'),c.use('db')]);
+    const id=u?await u.id():null;
+    if(!d||!id)return;
+    db=d;uid=id;mode='db';col=db.collection('data/users/'+uid);
+    setStore('Opening your notebook…');
+    const t=setTimeout(()=>setStore('Can’t reach your notebook yet. What you see may be out of date.'),10000);
+    unsub=col.onSnapshot(s=>{
+      if(!s.metadata.fromCache){clearTimeout(t);setStore('Private to you, saved to your account.')}
+      entries=s.docs.map(x=>({...x.data(),id:x.id}));sortE();render();
+    },()=>{clearTimeout(t);setStore('Your notebook can’t be reached right now.')});
+    db.collection('commons').onSnapshot(s=>{
+      commons=[];s.docs.forEach(x=>{const n=(x.data()||{}).notes;if(Array.isArray(n))n.forEach(m=>commons.push({...m,mine:x.id===uid,sample:x.id==='samples'}))});
+      commons.sort((a,b)=>(b.at||0)-(a.at||0));renderAgora();
+    },()=>{});
+    render();
+  }catch(e){mode='local';setStore('Saved in this browser only.')}
+})();
+}
+</script>
+</body>
+</html>
